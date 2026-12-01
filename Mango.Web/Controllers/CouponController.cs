@@ -25,7 +25,7 @@ namespace Mango.Web.Controllers
             }
             else
             {
-                return View(new List<CouponDTO>());
+                TempData["error"] = responseDto?.ErrorMessage;
             }
 
             return View(coupons);
@@ -33,14 +33,61 @@ namespace Mango.Web.Controllers
 
         public async Task<IActionResult> CouponCreate()
         {
-            
             return View();
+        }
+        [HttpPost]
+        public async Task<IActionResult> CouponCreate(CouponDTO model)
+        {
+            if (ModelState.IsValid)
+            {
+                ResponseDto? responseDto = await _couponService.CreateCouponAsync(model);
+
+                if (responseDto != null && responseDto.IsSuccess)
+                {
+                    TempData["success"] = "Coupon Created Successfully";
+                    return RedirectToAction(nameof(CouponIndex));
+                }
+                else
+                {
+                    TempData["error"] = responseDto?.ErrorMessage;
+                }
+            }
+            return View(model);
         }
 
         public async Task<IActionResult> CouponDelete(int couponId)
         {
-            
-            return View();
+            ResponseDto? responseDto = await _couponService.GetCouponById(couponId);
+
+            if (responseDto != null && responseDto.IsSuccess)
+            {
+                CouponDTO? model = responseDto.GetResult<CouponDTO>();
+                return View(model);
+            }
+            else
+            {
+                TempData["error"] = responseDto?.ErrorMessage;
+            }
+            return NotFound();
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CouponDelete(CouponDTO couponDTO)
+        {
+            ResponseDto? responseDto = await _couponService.DeleteCouponAsync(couponDTO.CouponId);
+
+            if (responseDto != null && responseDto.IsSuccess)
+            {
+                TempData["success"] = "Coupon Deleted Successfully";
+                return RedirectToAction(nameof(CouponIndex));
+            }
+            else
+            {
+                TempData["error"] = responseDto?.ErrorMessage;
+            }
+
+            return View(couponDTO);
+
         }
     }
 }
